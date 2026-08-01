@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRight, Menu, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { navItems, type SectionSlug } from "@/app/data";
 
 type SidebarProps = {
@@ -16,18 +17,18 @@ export function Sidebar({ section, mobileOpen, onMobileToggle, onSubscribe }: Si
     <>
       <header className="mobileBar">
         <Link className="recentMark" href="/" aria-label="Recent home"><span /></Link>
-        <button className="iconButton" onClick={onMobileToggle} aria-label="Toggle navigation">
-          {mobileOpen ? <X size={20} /> : <Menu size={20} />}
-        </button>
+        <motion.button className="iconButton" onClick={onMobileToggle} aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen} whileTap={{ scale: 0.9 }}>
+          <AnimatePresence mode="wait" initial={false}>{mobileOpen ? <motion.span key="close" initial={{ opacity: 0, rotate: -35 }} animate={{ opacity: 1, rotate: 0 }} exit={{ opacity: 0, rotate: 35 }}><X size={20} /></motion.span> : <motion.span key="menu" initial={{ opacity: 0, rotate: 35 }} animate={{ opacity: 1, rotate: 0 }} exit={{ opacity: 0, rotate: -35 }}><Menu size={20} /></motion.span>}</AnimatePresence>
+        </motion.button>
       </header>
-      <aside className={`sidebar ${mobileOpen ? "sidebarOpen" : ""}`}>
+      <motion.aside className={`sidebar ${mobileOpen ? "sidebarOpen" : ""}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.38 }}>
         <div>
           <Link className="recentMark desktopMark" href="/" aria-label="Recent home"><span /></Link>
           <nav className="primaryNav" aria-label="Primary navigation">
             {navItems.map((item) => (
               <Link key={item.slug} href={item.href} className={item.slug === section ? "active" : ""} onClick={onMobileToggle}>
                 {item.label}
-                {item.slug === section && <i aria-hidden="true" />}
+                {item.slug === section && <motion.i layoutId="active-nav-dot" aria-hidden="true" transition={{ type: "spring", stiffness: 520, damping: 38 }} />}
                 {item.new && <em>new</em>}
               </Link>
             ))}
@@ -45,8 +46,8 @@ export function Sidebar({ section, mobileOpen, onMobileToggle, onSubscribe }: Si
           <button className="subscribeCopy" onClick={onSubscribe}>Subscribe to a weekly email digest<br />joining 111 people today.</button>
           <small className="copyright">© 2026 Recent</small>
         </div>
-      </aside>
-      {mobileOpen && <button className="backdrop" onClick={onMobileToggle} aria-label="Close navigation" />}
+      </motion.aside>
+      <AnimatePresence>{mobileOpen && <motion.button className="backdrop" onClick={onMobileToggle} aria-label="Close navigation" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }} />}</AnimatePresence>
     </>
   );
 }
