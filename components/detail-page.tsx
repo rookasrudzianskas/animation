@@ -27,7 +27,7 @@ export function DetailPage({ item, section }: { item: GalleryItem; section: Sect
         <section className="detailRail" aria-label={`${item.title} screenshots`}>
           {images.map((src, index) => (
             <figure key={`${src}-${index}`}>
-              <Image src={src} alt={`${item.title} screenshot ${index + 1}`} fill sizes="36vw" priority={index < 2} />
+              <Image src={src} alt={`${item.title} screenshot ${index + 1}`} fill sizes="36vw" loading={index < 2 ? "eager" : "lazy"} />
               <figcaption>{String(index + 1).padStart(2, "0")} <ArrowUpRight size={13} /></figcaption>
             </figure>
           ))}
