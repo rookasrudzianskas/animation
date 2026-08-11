@@ -1,10 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { browseNav, resourceNav, type SectionSlug } from "@/app/data";
+import { TransitionLink } from "./route-motion";
 
 type SidebarProps = {
   section: SectionSlug;
@@ -27,10 +27,10 @@ function NavGroup({ label, links, section, close }: { label: string; links: type
     <div className="navGroup">
       <p>{label}</p>
       {links.map((item) => (
-        <Link key={item.slug} href={item.href} className={item.slug === section ? "active" : ""} onClick={close}>
+        <TransitionLink key={item.slug} href={item.href} className={item.slug === section ? "active" : ""} onClick={close}>
           <span>{item.label}</span>
           {item.slug === section && <motion.i layoutId="active-nav-dot" transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }} />}
-        </Link>
+        </TransitionLink>
       ))}
     </div>
   );
@@ -40,7 +40,7 @@ export function Sidebar({ section, mobileOpen, onMobileToggle, onSubscribe }: Si
   return (
     <>
       <header className="mobileBar">
-        <Link className="recentLogo" href="/" aria-label="Recent home"><RecentLogo /></Link>
+        <TransitionLink className="recentLogo" href="/" aria-label="Recent home"><RecentLogo /></TransitionLink>
         <button className="mobileMenuButton" onClick={onMobileToggle} aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen}>
           {mobileOpen ? <X size={18} /> : <Menu size={18} />}
         </button>
@@ -49,7 +49,7 @@ export function Sidebar({ section, mobileOpen, onMobileToggle, onSubscribe }: Si
       <aside className={`sidebar ${mobileOpen ? "sidebarOpen" : ""}`}>
         <div className="sidebarTop">
           <div className="sidebarIdentity">
-            <Link className="recentLogo desktopLogo" href="/" aria-label="Recent home"><RecentLogo /></Link>
+            <TransitionLink className="recentLogo desktopLogo" href="/" aria-label="Recent home"><RecentLogo /></TransitionLink>
             <button className="loginButton" onClick={onSubscribe}>Log in</button>
           </div>
           <nav className="primaryNav" aria-label="Primary navigation">
@@ -70,7 +70,7 @@ export function Sidebar({ section, mobileOpen, onMobileToggle, onSubscribe }: Si
           <p className="copyright">© 2026 Recent</p>
           <div className="sidebarLinks">
             <a href="mailto:hello@recent.design?subject=Sponsor%20Recent">Sponsor</a>
-            <Link href="/info">Info</Link>
+            <TransitionLink href="/info">Info</TransitionLink>
           </div>
         </div>
       </aside>
