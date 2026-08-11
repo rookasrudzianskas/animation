@@ -10,20 +10,21 @@ export function GalleryCard({ item, index }: { item: GalleryItem; index: number 
   return (
     <motion.article
       layout
-      layoutId={`card-${item.slug}`}
       className="galleryItem"
-      initial={{ opacity: 0, y: 22, scale: 0.985 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.975, transition: { duration: 0.16 } }}
-      whileHover={{ y: -3 }}
-      whileTap={{ scale: 0.992 }}
-      transition={{ duration: 0.46, delay: Math.min(index * 0.026, 0.24), ease: [0.16, 1, 0.3, 1], layout: { duration: 0.34, ease: [0.25, 1, 0.5, 1] } }}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.985 }}
+      transition={{ duration: 0.28, delay: Math.min(index * 0.018, 0.16), ease: [0.2, 0, 0, 1], layout: { duration: 0.28, ease: [0.2, 0, 0, 1] } }}
     >
-      <Link href={`/i/${item.slug}`} className="mediaCard" aria-label={`View post: ${item.title}`}>
-        <Image src={item.image} alt="" fill sizes="(max-width: 700px) 50vw, (max-width: 1100px) 33vw, 20vw" loading={index < 5 ? "eager" : "lazy"} />
-        <motion.span className="countBadge" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: Math.min(index * 0.026, 0.24) + 0.18, duration: 0.28 }}>{item.count}</motion.span>
-        <span className="openBadge"><ArrowUpRight size={15} /></span>
-        <span className="cardLabel"><strong>{item.title}</strong><small>{item.category}</small></span>
+      <Link href={`/i/${item.slug}`} className="mediaCard" aria-label={`View ${item.title} screenshots`} style={{ aspectRatio: String(item.aspect) }}>
+        {item.video ? (
+          <video src={item.video} poster={item.image} autoPlay muted loop playsInline preload={index < 5 ? "auto" : "metadata"} aria-hidden="true" />
+        ) : (
+          <Image src={item.image} alt="" fill sizes="(max-width: 699px) 50vw, (max-width: 939px) 33vw, (max-width: 1179px) 25vw, 20vw" priority={index < 5} />
+        )}
+        <span className="countBadge">{item.count}</span>
+        {item.icon && <span className="appIcon"><Image src={item.icon} width={28} height={28} alt="" /></span>}
+        <span className="openBadge"><ArrowUpRight size={14} /></span>
       </Link>
     </motion.article>
   );

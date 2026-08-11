@@ -1,9 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { navItems, type SectionSlug } from "@/app/data";
+import { browseNav, resourceNav, type SectionSlug } from "@/app/data";
 
 type SidebarProps = {
   section: SectionSlug;
@@ -12,42 +13,71 @@ type SidebarProps = {
   onSubscribe: () => void;
 };
 
+function RecentLogo() {
+  return (
+    <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <path d="M0 0.38C0 0.17 0.17 0 0.38 0H22c5.52 0 10 4.48 10 10s-4.48 10-10 10H0V0.38Z" fill="currentColor" />
+      <rect y="20" width="32" height="12" fill="currentColor" />
+    </svg>
+  );
+}
+
+function NavGroup({ label, links, section, close }: { label: string; links: typeof browseNav; section: SectionSlug; close: () => void }) {
+  return (
+    <div className="navGroup">
+      <p>{label}</p>
+      {links.map((item) => (
+        <Link key={item.slug} href={item.href} className={item.slug === section ? "active" : ""} onClick={close}>
+          <span>{item.label}</span>
+          {item.slug === section && <motion.i layoutId="active-nav-dot" transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }} />}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 export function Sidebar({ section, mobileOpen, onMobileToggle, onSubscribe }: SidebarProps) {
   return (
     <>
       <header className="mobileBar">
-        <Link className="recentMark" href="/" aria-label="Recent home"><span /></Link>
-        <motion.button className="iconButton" onClick={onMobileToggle} aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen} whileTap={{ scale: 0.9 }}>
-          <AnimatePresence mode="wait" initial={false}>{mobileOpen ? <motion.span key="close" initial={{ opacity: 0, rotate: -35 }} animate={{ opacity: 1, rotate: 0 }} exit={{ opacity: 0, rotate: 35 }}><X size={20} /></motion.span> : <motion.span key="menu" initial={{ opacity: 0, rotate: 35 }} animate={{ opacity: 1, rotate: 0 }} exit={{ opacity: 0, rotate: -35 }}><Menu size={20} /></motion.span>}</AnimatePresence>
-        </motion.button>
+        <Link className="recentLogo" href="/" aria-label="Recent home"><RecentLogo /></Link>
+        <button className="mobileMenuButton" onClick={onMobileToggle} aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen}>
+          {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+        </button>
       </header>
-      <motion.aside className={`sidebar ${mobileOpen ? "sidebarOpen" : ""}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.38 }}>
-        <div>
-          <Link className="recentMark desktopMark" href="/" aria-label="Recent home"><span /></Link>
+
+      <aside className={`sidebar ${mobileOpen ? "sidebarOpen" : ""}`}>
+        <div className="sidebarTop">
+          <div className="sidebarIdentity">
+            <Link className="recentLogo desktopLogo" href="/" aria-label="Recent home"><RecentLogo /></Link>
+            <button className="loginButton" onClick={onSubscribe}>Log in</button>
+          </div>
           <nav className="primaryNav" aria-label="Primary navigation">
-            {navItems.map((item) => (
-              <Link key={item.slug} href={item.href} className={item.slug === section ? "active" : ""} onClick={onMobileToggle}>
-                {item.label}
-                {item.slug === section && <motion.i layoutId="active-nav-dot" aria-hidden="true" transition={{ type: "spring", stiffness: 520, damping: 38 }} />}
-                {item.new && <em>new</em>}
-              </Link>
-            ))}
+            <NavGroup label="Browse" links={browseNav} section={section} close={onMobileToggle} />
+            <NavGroup label="Resources" links={resourceNav} section={section} close={onMobileToggle} />
           </nav>
         </div>
 
         <div className="sidebarBottom">
-          <a className="sponsor" href="https://www.framer.com/" target="_blank" rel="noreferrer">
-            <span className="sponsorLogo">F</span>
-            <span><strong>Framer</strong><small>Website & App Builders</small></span>
-          </a>
-          <p>AI website builder for professional sites fast and free</p>
-          <a className="offer" href="https://www.framer.com/" target="_blank" rel="noreferrer">3 months free <ArrowRight size={13} /></a>
-          <div className="sideRule" />
-          <button className="subscribeCopy" onClick={onSubscribe}>Subscribe to a weekly email digest<br />joining 111 people today.</button>
-          <small className="copyright">© 2026 Recent</small>
+          <p className="dailyCopy">A daily curation of the best design on the Internet.</p>
+          <button className="signupButton" onClick={onSubscribe}>Sign up</button>
+          <div className="memberRow" aria-label="Recent members">
+            <div className="memberFaces">
+              {[1, 2, 3, 4, 5].map((member) => <Image key={member} src={`/recent/members/member-${member}.webp`} width={22} height={22} alt="" />)}
+            </div>
+            <span>Join 18,000+ members</span>
+          </div>
+          <p className="copyright">© 2026 Recent</p>
+          <div className="sidebarLinks">
+            <a href="mailto:hello@recent.design?subject=Sponsor%20Recent">Sponsor</a>
+            <Link href="/info">Info</Link>
+          </div>
         </div>
-      </motion.aside>
-      <AnimatePresence>{mobileOpen && <motion.button className="backdrop" onClick={onMobileToggle} aria-label="Close navigation" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }} />}</AnimatePresence>
+      </aside>
+
+      <AnimatePresence>
+        {mobileOpen && <motion.button className="backdrop" onClick={onMobileToggle} aria-label="Close navigation" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />}
+      </AnimatePresence>
     </>
   );
 }
