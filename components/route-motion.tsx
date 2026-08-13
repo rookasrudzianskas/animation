@@ -93,7 +93,8 @@ export function RouteMotion({ children }: { children: React.ReactNode }) {
   }, [waitForRouteCommit]);
 
   useEffect(() => {
-    const onHistoryNavigation = () => {
+    const onHistoryNavigation = (event: PopStateEvent) => {
+      if (document.documentElement.dataset.lightboxOpen === "true" || event.state?.recentLightbox) return;
       if (activeTransitionRef.current) return;
       runTransition(() => undefined);
     };
