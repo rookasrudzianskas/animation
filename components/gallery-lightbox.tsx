@@ -170,7 +170,7 @@ function LightboxRail({ item, transition, mediaHandoff, onBackgroundPointerDown 
               transition={isFirst ? transition : { ...transition, delay: Math.min(mediaIndex, 8) * 0.03 }}
             >
               {isFirst && item.video ? (
-                <HandoffVideo src={item.video} poster={item.image} startTime={mediaHandoff?.currentTime ?? null} label={`${item.title} screenshot animation`} />
+                <HandoffVideo src={item.video} poster={item.image} startTime={mediaHandoff?.currentTime ?? null} playbackDelay={transition === INSTANT_TRANSITION ? 0 : 450} label={`${item.title} screenshot animation`} />
               ) : src.startsWith("http") ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={src} alt={`${item.title} screenshot ${mediaIndex + 1}`} loading={mediaIndex < 3 ? "eager" : "lazy"} />
@@ -185,7 +185,7 @@ function LightboxRail({ item, transition, mediaHandoff, onBackgroundPointerDown 
   );
 }
 
-function HandoffVideo({ src, poster, startTime, label }: { src: string; poster: string; startTime: number | null; label: string }) {
+function HandoffVideo({ src, poster, startTime, playbackDelay, label }: { src: string; poster: string; startTime: number | null; playbackDelay: number; label: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -195,7 +195,7 @@ function HandoffVideo({ src, poster, startTime, label }: { src: string; poster: 
     const continuePlayback = () => {
       if (startTime !== null && Number.isFinite(startTime)) video.currentTime = startTime;
       video.pause();
-      playbackTimer = window.setTimeout(() => void video.play().catch(() => undefined), 450);
+      playbackTimer = window.setTimeout(() => void video.play().catch(() => undefined), playbackDelay);
     };
     if (video.readyState >= 1) continuePlayback();
     else video.addEventListener("loadedmetadata", continuePlayback, { once: true });
@@ -203,7 +203,7 @@ function HandoffVideo({ src, poster, startTime, label }: { src: string; poster: 
       window.clearTimeout(playbackTimer);
       video.removeEventListener("loadedmetadata", continuePlayback);
     };
-  }, [startTime]);
+  }, [playbackDelay, startTime]);
 
   return <video ref={videoRef} src={src} poster={poster} muted loop playsInline preload="auto" aria-label={label} />;
 }
