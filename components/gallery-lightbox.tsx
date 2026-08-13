@@ -9,51 +9,67 @@ import { detailMediaForItem, type GalleryItem } from "@/app/data";
 const LIGHTBOX_SPRING = { type: "spring" as const, bounce: 0.15, duration: 0.45 };
 const INSTANT_TRANSITION = { duration: 0 };
 
+export type MediaHandoff = {
+  itemId: string;
+  currentTime: number;
+  sourceRect: { x: number; y: number; width: number; height: number };
+};
+
 type GalleryLightboxProps = {
   index: number | null;
   items: GalleryItem[];
   setIndex: Dispatch<SetStateAction<number | null>>;
-  videoHandoff: { itemId: string; currentTime: number } | null;
+  videoHandoff: MediaHandoff | null;
+  onAfterClose: () => void;
 };
 
-export function GalleryLightbox({ index, items, setIndex, videoHandoff }: GalleryLightboxProps) {
+export function GalleryLightbox({ index, items, setIndex, videoHandoff, onAfterClose }: GalleryLightboxProps) {
   const item = index === null ? null : items[index] ?? null;
   const reduceMotion = useReducedMotion();
   const transition = reduceMotion ? INSTANT_TRANSITION : LIGHTBOX_SPRING;
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [activeVideoHandoff, setActiveVideoHandoff] = useState(videoHandoff);
 
-  const resumeSourceVideo = useCallback((currentItem: GalleryItem) => {
+  const syncSourceVideo = useCallback((currentItem: GalleryItem) => {
     const targetVideo = document.querySelector<HTMLVideoElement>(".lightboxFrame video");
     const sourceVideo = document.querySelector<HTMLVideoElement>(`[data-gallery-item="${currentItem.id}"] video`);
-    if (targetVideo && sourceVideo) sourceVideo.currentTime = targetVideo.currentTime;
-    void sourceVideo?.play().catch(() => undefined);
+    if (targetVideo && sourceVideo) {
+      targetVideo.pause();
+      sourceVideo.currentTime = targetVideo.currentTime;
+    }
   }, []);
 
   const close = useCallback(() => {
     if (!item) return;
-    resumeSourceVideo(item);
+    syncSourceVideo(item);
     if (window.history.state?.recentLightbox) window.history.back();
     else setIndex(null);
-  }, [item, resumeSourceVideo, setIndex]);
+  }, [item, setIndex, syncSourceVideo]);
 
   const move = useCallback((direction: -1 | 1) => {
     if (index === null) return;
     const nextIndex = index + direction;
     const nextItem = items[nextIndex];
     if (!nextItem) return;
-    if (item) resumeSourceVideo(item);
-    const nextSourceVideo = document.querySelector<HTMLVideoElement>(`[data-gallery-item="${nextItem.id}"] video`);
-    if (nextSourceVideo) {
-      setActiveVideoHandoff({ itemId: nextItem.id, currentTime: nextSourceVideo.currentTime });
-      nextSourceVideo.pause();
+    if (item) syncSourceVideo(item);
+    const nextSource = document.querySelector<HTMLElement>(`[data-gallery-item="${nextItem.id}"]`);
+    const nextSourceVideo = nextSource?.querySelector<HTMLVideoElement>("video") ?? null;
+    const nextSourceMedia = nextSource?.querySelector<HTMLElement>(".mediaVisual") ?? nextSource;
+    if (nextSourceMedia) {
+      const sourceRect = nextSourceMedia.getBoundingClientRect();
+      setActiveVideoHandoff({
+        itemId: nextItem.id,
+        currentTime: nextSourceVideo?.currentTime ?? 0,
+        sourceRect: { x: sourceRect.x, y: sourceRect.y, width: sourceRect.width, height: sourceRect.height },
+      });
+      nextSourceVideo?.pause();
     } else {
       setActiveVideoHandoff(null);
     }
     window.history.replaceState({ recentLightbox: true, slug: nextItem.slug }, "", `/i/${nextItem.slug}`);
     document.title = `${nextItem.title} — Recent`;
     setIndex(nextIndex);
-  }, [index, item, items, resumeSourceVideo, setIndex]);
+  }, [index, item, items, setIndex, syncSourceVideo]);
 
   useEffect(() => {
     if (!item) return;
@@ -77,7 +93,7 @@ export function GalleryLightbox({ index, items, setIndex, videoHandoff }: Galler
   }, [close, item, move]);
 
   return (
-    <AnimatePresence initial={false}>
+    <AnimatePresence initial={false} onExitComplete={onAfterClose}>
       {item && (
         <motion.section
           key="gallery-lightbox"
@@ -90,15 +106,15 @@ export function GalleryLightbox({ index, items, setIndex, videoHandoff }: Galler
           <motion.div className="lightboxSurface" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transition} onPointerDown={close} />
 
           <motion.aside className="lightboxMeta" initial={{ x: -292 }} animate={{ x: 0 }} exit={{ x: -292 }} transition={transition}>
-            <button ref={closeButtonRef} className="lightboxIconButton lightboxClose" onClick={close} aria-label="Close details"><X size={13} /></button>
+            <button ref={closeButtonRef} className="lightboxIconButton lightboxClose" onClick={close} aria-label="Close details"><X size={16} /></button>
             <div className="lightboxPostControls" aria-label="Browse posts">
-              <button className="lightboxIconButton" onClick={() => move(-1)} disabled={index === 0} aria-label="Previous post"><ChevronLeft size={14} /></button>
-              <button className="lightboxIconButton" onClick={() => move(1)} disabled={index === items.length - 1} aria-label="Next post"><ChevronRight size={14} /></button>
+              <button className="lightboxIconButton" onClick={() => move(-1)} disabled={index === 0} aria-label="Previous post"><ChevronLeft size={16} /></button>
+              <button className="lightboxIconButton" onClick={() => move(1)} disabled={index === items.length - 1} aria-label="Next post"><ChevronRight size={16} /></button>
             </div>
 
             <div className="lightboxMetaBody">
               <p className="lightboxEyebrow">App Screenshots</p>
-              <div className="lightboxTitleRow"><h2>{item.title}</h2><button className="lightboxIconButton" aria-label={`Save ${item.title}`}><Bookmark size={13} /></button></div>
+              <div className="lightboxTitleRow"><h2>{item.title}</h2><button className="lightboxIconButton" aria-label={`Save ${item.title}`}><Bookmark size={16} /></button></div>
               <div className="lightboxIdentity">
                 {item.icon && <Image src={item.icon} width={20} height={20} alt="" />}
                 <strong>{item.title}</strong>
@@ -116,15 +132,28 @@ export function GalleryLightbox({ index, items, setIndex, videoHandoff }: Galler
             </div>
           </motion.aside>
 
-          <LightboxRail item={item} transition={transition} videoStartTime={activeVideoHandoff?.itemId === item.id ? activeVideoHandoff.currentTime : null} onBackgroundPointerDown={close} />
+          <LightboxRail item={item} transition={transition} mediaHandoff={activeVideoHandoff?.itemId === item.id ? activeVideoHandoff : null} onBackgroundPointerDown={close} />
         </motion.section>
       )}
     </AnimatePresence>
   );
 }
 
-function LightboxRail({ item, transition, videoStartTime, onBackgroundPointerDown }: { item: GalleryItem; transition: typeof LIGHTBOX_SPRING | typeof INSTANT_TRANSITION; videoStartTime: number | null; onBackgroundPointerDown: () => void }) {
+function LightboxRail({ item, transition, mediaHandoff, onBackgroundPointerDown }: { item: GalleryItem; transition: typeof LIGHTBOX_SPRING | typeof INSTANT_TRANSITION; mediaHandoff: MediaHandoff | null; onBackgroundPointerDown: () => void }) {
   const images = useMemo(() => detailMediaForItem(item), [item]);
+  const morph = useMemo(() => {
+    if (!mediaHandoff || typeof window === "undefined") return undefined;
+    const frameHeight = window.innerHeight - 128;
+    const frameWidth = frameHeight * 0.4615;
+    const contentInset = Math.max(252, (window.innerWidth - 1680) / 2 + 252);
+    const targetX = contentInset + 292 + 64;
+    const targetY = 64;
+    return {
+      x: mediaHandoff.sourceRect.x - targetX,
+      y: mediaHandoff.sourceRect.y - targetY,
+      scale: mediaHandoff.sourceRect.width / frameWidth,
+    };
+  }, [mediaHandoff]);
 
   return (
     <motion.div className="lightboxStage" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transition}>
@@ -135,14 +164,13 @@ function LightboxRail({ item, transition, videoStartTime, onBackgroundPointerDow
             <motion.figure
               key={`${item.id}-${mediaIndex}`}
               className="lightboxFrame"
-              layoutId={isFirst ? `gallery-media-${item.id}` : undefined}
-              initial={isFirst ? undefined : { x: "60vw" }}
+              initial={isFirst ? morph : { x: "60vw" }}
               animate={{ x: 0 }}
-              exit={isFirst ? undefined : { x: "60vw" }}
+              exit={isFirst ? morph : { x: "60vw" }}
               transition={isFirst ? transition : { ...transition, delay: Math.min(mediaIndex, 8) * 0.03 }}
             >
               {isFirst && item.video ? (
-                <HandoffVideo src={item.video} poster={item.image} startTime={videoStartTime} label={`${item.title} screenshot animation`} />
+                <HandoffVideo src={item.video} poster={item.image} startTime={mediaHandoff?.currentTime ?? null} label={`${item.title} screenshot animation`} />
               ) : src.startsWith("http") ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={src} alt={`${item.title} screenshot ${mediaIndex + 1}`} loading={mediaIndex < 3 ? "eager" : "lazy"} />
@@ -163,14 +191,19 @@ function HandoffVideo({ src, poster, startTime, label }: { src: string; poster: 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+    let playbackTimer = 0;
     const continuePlayback = () => {
       if (startTime !== null && Number.isFinite(startTime)) video.currentTime = startTime;
-      void video.play().catch(() => undefined);
+      video.pause();
+      playbackTimer = window.setTimeout(() => void video.play().catch(() => undefined), 450);
     };
     if (video.readyState >= 1) continuePlayback();
     else video.addEventListener("loadedmetadata", continuePlayback, { once: true });
-    return () => video.removeEventListener("loadedmetadata", continuePlayback);
+    return () => {
+      window.clearTimeout(playbackTimer);
+      video.removeEventListener("loadedmetadata", continuePlayback);
+    };
   }, [startTime]);
 
-  return <video ref={videoRef} src={src} poster={poster} autoPlay muted loop playsInline preload="auto" aria-label={label} />;
+  return <video ref={videoRef} src={src} poster={poster} muted loop playsInline preload="auto" aria-label={label} />;
 }

@@ -107,25 +107,26 @@ a { color: inherit; text-decoration: none; }
 .lightboxIconButton:disabled:active { transform: none; }
 .lightboxClose { position: absolute; top: 16px; left: 20px; }
 .lightboxPostControls { position: absolute; top: 16px; right: 20px; display: flex; gap: 8px; }
-.lightboxMetaBody { width: 100%; padding: 64px 20px 24px; }
-.lightboxEyebrow { margin: 0; color: #a0a0a0; font-size: 14px; line-height: 1.2; }
-.lightboxTitleRow { min-height: 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.lightboxTitleRow h2 { margin: 0; overflow: hidden; font-size: 14px; font-weight: 500; letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; }
-.lightboxIdentity { margin-top: 13px; display: flex; align-items: center; gap: 9px; }
+.lightboxMetaBody { width: 100%; padding: 60px 20px 24px; }
+.lightboxEyebrow { margin: 0; color: rgba(0,0,0,.4); font-size: 15px; font-weight: 500; line-height: 20px; }
+.lightboxTitleRow { height: 20px; }
+.lightboxTitleRow h2 { margin: 0; overflow: hidden; font-size: 15px; font-weight: 500; line-height: 20px; letter-spacing: 0; text-overflow: ellipsis; white-space: nowrap; }
+.lightboxTitleRow .lightboxIconButton { position: absolute; top: 66px; right: 20px; }
+.lightboxIdentity { margin-top: 12px; display: flex; align-items: center; gap: 8px; }
 .lightboxIdentity img { border-radius: 5px; }
-.lightboxIdentity strong { font-size: 13px; font-weight: 500; }
-.lightboxDescription { margin: 15px 0 0; color: #303030; font-size: 13px; line-height: 1.5; }
-.lightboxAge { margin: 17px 0 0; color: #9b9b9b; font-size: 12px; }
-.lightboxFacts { margin: 28px 0 0; border-top: 1px solid #e5e5e5; }
-.lightboxFacts > div { min-height: 33px; padding: 6px 0; display: grid; grid-template-columns: 1fr 1.2fr; align-items: start; border-bottom: 1px solid #e5e5e5; }
-.lightboxFacts dt { color: #9b9b9b; font-size: 12px; }
-.lightboxFacts dd { margin: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; color: #444; font-size: 12px; text-align: right; }
+.lightboxIdentity strong { font-size: 13px; font-weight: 400; line-height: 19.5px; }
+.lightboxDescription { margin: 12px 0 0; color: #202020; font-size: 13px; line-height: 1.5; }
+.lightboxAge { margin: 12px 0 0; color: rgba(0,0,0,.4); font-size: 13px; line-height: 19.5px; }
+.lightboxFacts { margin: 23px 0 0; border-top: 1px solid #e5e5e5; }
+.lightboxFacts > div { min-height: 32.5px; padding: 6px 0; display: grid; grid-template-columns: 1fr 1.2fr; align-items: start; border-bottom: 1px solid #e5e5e5; }
+.lightboxFacts dt { color: rgba(0,0,0,.4); font-size: 13px; line-height: 19.5px; }
+.lightboxFacts dd { margin: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; color: #202020; font-size: 13px; line-height: 19.5px; text-align: right; }
 .lightboxFacts dd a { display: inline-flex; align-items: center; gap: 5px; }
 .lightboxFacts dd a:hover { color: #202020; }
 .lightboxStage { position: absolute; z-index: 2; inset: 0 0 0 292px; overflow: hidden; }
 .lightboxRail { height: 100%; padding: 64px; display: flex; align-items: center; gap: 12px; overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain; scrollbar-width: none; }
 .lightboxRail::-webkit-scrollbar { display: none; }
-.lightboxFrame { position: relative; flex: 0 0 calc((100dvh - 128px) * .4615); width: calc((100dvh - 128px) * .4615); height: calc(100dvh - 128px); margin: 0; overflow: hidden; border-radius: 8px; background: #e8e8e8; box-shadow: 0 18px 42px rgba(26,24,20,.12); }
+.lightboxFrame { position: relative; flex: 0 0 calc((100dvh - 128px) * .4615); width: calc((100dvh - 128px) * .4615); height: calc(100dvh - 128px); margin: 0; overflow: hidden; border-radius: 8px; background: #e8e8e8; box-shadow: 0 18px 42px rgba(26,24,20,.12); transform-origin: 0 0; }
 .lightboxFrame img, .lightboxFrame video { width: 100%; height: 100%; object-fit: cover; }
 .lightboxFrame > img { position: absolute; inset: 0; }
 
